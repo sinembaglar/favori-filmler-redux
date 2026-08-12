@@ -2,7 +2,9 @@
 
 Film arşivini gezip beğendiklerini izleme listene ekleyebildiğin bir React uygulaması. Liste tarayıcıda saklanır, sekmeyi kapatıp geri döndüğünde yerinde durur.
 
-**Canlı demo:** _(deploy sonrası eklenecek)_
+**🔗 Canlı demo: [favori-filmler-redux.vercel.app](https://favori-filmler-redux.vercel.app)**
+
+![Favori Filmler Arşivi ana ekranı](docs/ekran-goruntusu.png)
 
 ---
 
