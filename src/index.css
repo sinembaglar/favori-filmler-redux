@@ -12,3 +12,22 @@ body {
   background: #f5f5f5;
   font-size: 16px;
 }
+
+/* Klavyeyle gezinenler odağın nerede olduğunu görebilmeli. :focus yerine
+   :focus-visible kullanıyoruz ki fareyle tıklamada halka çıkmasın. */
+:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Hareket hassasiyeti olan kullanıcılar için animasyonları kapat. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

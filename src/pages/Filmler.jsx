@@ -18,6 +18,7 @@ export default function Filmler() {
 
   return (
     <>
+      <h1 className="sr-only">Filmler</h1>
       <Filtreler />
 
       {movies.length === 0 && (
@@ -31,13 +32,21 @@ export default function Filmler() {
       )}
 
       {filtrelenmisFilmler.length > 0 && (
-        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 list-none p-0">
-          {filtrelenmisFilmler.map((movie) => (
-            <li key={movie.id}>
-              <MovieCard movie={movie} />
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* Filtre sonucu görsel olarak listeden anlaşılıyor; ekran okuyucuya
+              ise değişimi ayrıca duyurmak gerekiyor. */}
+          <p aria-live="polite" className="text-sm text-zinc-500 mb-4">
+            {filtrelenmisFilmler.length} film listeleniyor
+          </p>
+
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 list-none p-0">
+            {filtrelenmisFilmler.map((movie) => (
+              <li key={movie.id}>
+                <MovieCard movie={movie} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );
