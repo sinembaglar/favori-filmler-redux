@@ -1,6 +1,12 @@
 import { movies as allMovies } from '../../data.js';
 import { loadFavoriteIds } from '../localStorage.js';
-import { LISTEYE_EKLE, LISTEDEN_CIKAR } from '../actions/index.js';
+import { TUM_TURLER } from '../../utils/filtrele.js';
+import {
+  LISTEYE_EKLE,
+  LISTEDEN_CIKAR,
+  ARAMA_DEGISTI,
+  TUR_DEGISTI,
+} from '../actions/index.js';
 
 // Kaydedilmiş id'ler data.js ile eşleştiriliyor; artık var olmayan bir film
 // kayıtta kalmışsa bu adımda kendiliğinden eleniyor.
@@ -9,6 +15,8 @@ const favoriteIds = new Set(loadFavoriteIds());
 const initialState = {
   movies: allMovies.filter((movie) => !favoriteIds.has(movie.id)),
   favMovies: allMovies.filter((movie) => favoriteIds.has(movie.id)),
+  arama: '',
+  tur: TUM_TURLER,
 };
 
 // İzleme listesi her değiştiğinde kalan filmleri data.js sırasına göre yeniden
@@ -38,6 +46,12 @@ export default function reducer(state = initialState, action) {
       );
       return { ...state, favMovies, movies: kalanFilmler(favMovies) };
     }
+
+    case ARAMA_DEGISTI:
+      return { ...state, arama: action.payload };
+
+    case TUR_DEGISTI:
+      return { ...state, tur: action.payload };
 
     default:
       return state;

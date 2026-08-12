@@ -1,22 +1,44 @@
+import { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import MovieCard from '../components/MovieCard.jsx';
+import Filtreler from '../components/Filtreler.jsx';
+import { filtrele } from '../utils/filtrele.js';
 
 export default function Filmler() {
   const movies = useSelector((store) => store.movies);
+  const arama = useSelector((store) => store.arama);
+  const tur = useSelector((store) => store.tur);
 
-  if (movies.length === 0) {
-    return (
-      <p className="text-center py-16">Eklenecek yeni film bulunamadı...</p>
-    );
-  }
+  // useSelector içinde filtreleyip yeni dizi döndürmek her store değişiminde
+  // yeni referans üretir ve gereksiz render'a yol açar; hesabı burada yapıyoruz.
+  const filtrelenmisFilmler = useMemo(
+    () => filtrele(movies, arama, tur),
+    [movies, arama, tur]
+  );
 
   return (
-    <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 list-none p-0">
-      {movies.map((movie) => (
-        <li key={movie.id}>
-          <MovieCard movie={movie} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <Filtreler />
+
+      {movies.length === 0 && (
+        <p className="text-center py-16">Eklenecek yeni film bulunamadı...</p>
+      )}
+
+      {movies.length > 0 && filtrelenmisFilmler.length === 0 && (
+        <p className="text-center py-16">
+          Aramanla eşleşen film yok. Filtreleri değiştirmeyi dene.
+        </p>
+      )}
+
+      {filtrelenmisFilmler.length > 0 && (
+        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 list-none p-0">
+          {filtrelenmisFilmler.map((movie) => (
+            <li key={movie.id}>
+              <MovieCard movie={movie} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
