@@ -16,5 +16,8 @@ module.exports = {
       'warn',
       { allowConstantExport: true },
     ],
+    // PropTypes React 19'da çekirdekten çıkarıldı. Ayrı bir paket eklemek
+    // yerine tip güvenliğini ileride TypeScript'e geçerek çözmek daha doğru.
+    'react/prop-types': 'off',
   },
-}
+};

@@ -1,92 +1,61 @@
-import { useState } from 'react';
 import { Switch, Route, NavLink } from 'react-router-dom';
-import Movie from './components/Movie.jsx';
-import FavMovie from './components/FavMovie.jsx';
 import { useSelector } from 'react-redux';
+import Filmler from './pages/Filmler.jsx';
+import FilmDetay from './pages/FilmDetay.jsx';
+import Listem from './pages/Listem.jsx';
 
-import { useDispatch } from 'react-redux';
-import { sonrakiFilm, oncekiFilm, listeyeEkle } from './store/actions/index.js';
+const linkClass = 'py-2 px-4 rounded transition-colors hover:text-blue-700';
+const activeLinkClass = 'bg-white shadow-sm text-blue-700';
 
 function App() {
-  const sira = useSelector((store) => store.sira);
   const favMovies = useSelector((store) => store.favMovies);
-  const movies = useSelector((store) => store.movies);
-  const dispatch = useDispatch();
-  function oncekiFilmHandler() {
-    dispatch(oncekiFilm());
-  }
-  function sonrakiFilmHandler() {
-    dispatch(sonrakiFilm());
-  }
-
-  function listeyeEkleHandler() {
-    dispatch(listeyeEkle());
-  }
 
   return (
-    <div className="wrapper max-w-2xl mx-auto">
-      <nav className="flex text-2xl pb-6 pt-8 gap-2 justify-center">
-        <NavLink
-          to="/"
-          exact
-          className="py-3 px-6 "
-          activeClassName="bg-white shadow-sm text-blue-600"
-        >
-          Filmler
-        </NavLink>
-        <NavLink
-          to="/listem"
-          className="py-3 px-6 "
-          activeClassName="bg-white shadow-sm text-blue-600"
-        >
-          Listem
-        </NavLink>
-      </nav>
-      <Switch>
-        <Route exact path="/">
-          {movies.length > 0 ? (
-            <>
-              <Movie sira={sira} />
+    <div className="min-h-screen flex flex-col">
+      <header className="bg-white shadow-sm">
+        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          <NavLink to="/" className="text-lg sm:text-xl">
+            🎬 Favori Filmler
+          </NavLink>
 
-              <div className="flex gap-3 justify-end py-3">
-                {sira > 0 && (
-                  <button
-                    onClick={oncekiFilmHandler}
-                    className="select-none px-4 py-2 border border-blue-700 text-blue-700 hover:border-blue-500 hover:text-blue-500"
-                  >
-                    Önceki
-                  </button>
-                )}
-                {sira < movies.length - 1 && (
-                  <button
-                    onClick={sonrakiFilmHandler}
-                    className="select-none px-4 py-2 border border-blue-700 text-blue-700 hover:border-blue-500 hover:text-blue-500"
-                  >
-                    Sıradaki
-                  </button>
-                )}
+          <nav aria-label="Ana menü" className="flex gap-1 text-sm sm:text-base">
+            <NavLink
+              to="/"
+              exact
+              className={linkClass}
+              activeClassName={activeLinkClass}
+            >
+              Filmler
+            </NavLink>
+            <NavLink
+              to="/listem"
+              className={linkClass}
+              activeClassName={activeLinkClass}
+            >
+              Listem
+              {favMovies.length > 0 && (
+                <span className="ml-1.5 px-1.5 py-0.5 text-xs rounded-full bg-blue-700 text-white">
+                  {favMovies.length}
+                </span>
+              )}
+            </NavLink>
+          </nav>
+        </div>
+      </header>
 
-                <button
-                  onClick={listeyeEkleHandler}
-                  className="select-none px-4 py-2 bg-blue-700 hover:bg-blue-600 text-white"
-                >
-                  Listeme ekle
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="text-center">Eklenecek yeni film bulunamadı...</div>
-          )}
-        </Route>
-
-        <Route path="/listem">
-          <div>
-            {favMovies.map((movie) => (
-              <FavMovie key={movie.id} title={movie.title} id={movie.id} />
-            ))}
-          </div>
-        </Route>
-      </Switch>
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
+        <Switch>
+          <Route exact path="/">
+            <Filmler />
+          </Route>
+          <Route path="/film/:id">
+            <FilmDetay />
+          </Route>
+          <Route path="/listem">
+            <Listem />
+          </Route>
+        </Switch>
+      </main>
     </div>
   );
 }

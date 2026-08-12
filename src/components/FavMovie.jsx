@@ -1,19 +1,33 @@
-import { listedenCikar } from '../store/actions/index.js';
+import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
+import { listedenCikar } from '../store/actions/index.js';
 
-export default function FavMovie({ title, id }) {
+export default function FavMovie({ movie }) {
   const dispatch = useDispatch();
 
-  const listedenCikarHandler = () => {
-    dispatch(listedenCikar(id));
-  };
-
   return (
-    <div className="flex p-3 pl-4 bg-white mb-2 shadow items-center group">
-      <div className="pr-4 flex-1">{title}</div>
+    <div className="flex gap-4 p-3 bg-white mb-2 shadow items-center group">
+      <img
+        src={movie.posterUrl}
+        alt=""
+        loading="lazy"
+        className="w-10 h-14 object-cover shrink-0"
+      />
+
+      <div className="flex-1 min-w-0">
+        <Link to={`/film/${movie.id}`} className="hover:text-blue-700">
+          {movie.title}
+        </Link>
+        <p className="text-xs text-zinc-500">
+          {movie.year} · {movie.genres.join(', ')}
+        </p>
+      </div>
+
       <button
-        onClick={() => listedenCikarHandler(id)}
-        className="px-3 py-2 block text-sm rounded bg-rose-700 text-white opacity-30 group-hover:opacity-100"
+        type="button"
+        onClick={() => dispatch(listedenCikar(movie.id))}
+        aria-label={`${movie.title} filmini listeden çıkar`}
+        className="px-3 py-2 text-sm rounded bg-rose-700 hover:bg-rose-600 text-white opacity-60 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
       >
         Çıkar
       </button>
