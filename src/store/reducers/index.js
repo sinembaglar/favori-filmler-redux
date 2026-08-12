@@ -1,4 +1,5 @@
-import { movies } from '../../data.js';
+import { movies as allMovies } from '../../data.js';
+import { loadFavoriteIds } from '../localStorage.js';
 import {
   SONRAKI_FILM,
   ONCEKI_FILM,
@@ -6,11 +7,23 @@ import {
   LISTEDEN_CIKAR,
 } from '../actions/index.js';
 
+// Kaydedilmiş id'ler data.js ile eşleştiriliyor; artık var olmayan bir film
+// kayıtta kalmışsa bu adımda kendiliğinden eleniyor.
+const favoriteIds = new Set(loadFavoriteIds());
+
 const initialState = {
-  movies: movies,
+  movies: allMovies.filter((movie) => !favoriteIds.has(movie.id)),
   sira: 0,
-  favMovies: [],
+  favMovies: allMovies.filter((movie) => favoriteIds.has(movie.id)),
 };
+
+// İzlenecekler listesi her değiştiğinde kalan filmleri data.js sırasına göre
+// yeniden türetiyoruz; böylece çıkarılan bir film listenin sonuna değil,
+// kendi yerine geri döner.
+function kalanFilmler(favMovies) {
+  const favIds = new Set(favMovies.map((movie) => movie.id));
+  return allMovies.filter((movie) => !favIds.has(movie.id));
+}
 
 export default function reducer(state = initialState, action) {
   switch (action.type) {
@@ -22,24 +35,26 @@ export default function reducer(state = initialState, action) {
 
     case LISTEYE_EKLE: {
       const eklenenFilm = state.movies[state.sira];
-      const kalanFilmler = state.movies.filter((m) => m.id !== eklenenFilm.id);
+      if (!eklenenFilm) return state;
+
+      const favMovies = [...state.favMovies, eklenenFilm];
+      const kalanlar = kalanFilmler(favMovies);
 
       return {
         ...state,
-        favMovies: [...state.favMovies, eklenenFilm],
-        movies: kalanFilmler,
-        sira: Math.max(0, Math.min(state.sira, kalanFilmler.length - 1)),
+        favMovies,
+        movies: kalanlar,
+        // Liste kısaldığı için sira taşabilir; son geçerli indekse sabitle.
+        sira: Math.max(0, Math.min(state.sira, kalanlar.length - 1)),
       };
     }
 
     case LISTEDEN_CIKAR: {
-      const cikarilanFilm = state.favMovies.find((m) => m.id === action.payload);
+      const favMovies = state.favMovies.filter(
+        (movie) => movie.id !== action.payload
+      );
 
-      return {
-        ...state,
-        favMovies: state.favMovies.filter((m) => m.id !== action.payload),
-        movies: [...state.movies, cikarilanFilm],
-      };
+      return { ...state, favMovies, movies: kalanFilmler(favMovies) };
     }
 
     default:
